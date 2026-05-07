@@ -44,6 +44,7 @@
 │   │   │   ├── new/page.tsx        # 创建项目页
 │   │   │   └── [id]/
 │   │   │       ├── page.tsx        # 项目详情+发起评估
+│   │   │       ├── edit/page.tsx   # 编辑项目页
 │   │   │       └── report/page.tsx # 评估报告（雷达图+判决）
 │   │   └── api/
 │   │       ├── models/route.ts                     # 可用模型列表

@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Scale, ArrowLeft, Play, Loader2, ExternalLink, Trash2 } from 'lucide-react';
+import { Scale, ArrowLeft, Play, Loader2, ExternalLink, Trash2, Pencil } from 'lucide-react';
 
 interface Project {
   id: string;
@@ -216,6 +216,11 @@ export default function ProjectDetailPage() {
             <span className="text-lg font-bold text-gradient-gold">裁决者</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link href={`/projects/${projectId}/edit`}>
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                <Pencil className="h-4 w-4" />
+              </Button>
+            </Link>
             <Button variant="ghost" size="sm" onClick={handleDelete} className="text-destructive hover:text-destructive">
               <Trash2 className="h-4 w-4" />
             </Button>

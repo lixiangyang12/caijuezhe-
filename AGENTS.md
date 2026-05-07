@@ -1,4 +1,4 @@
-# 项目上下文
+# 裁决者 · 创业真相 — 项目上下文
 
 ### 版本技术栈
 
@@ -7,59 +7,107 @@
 - **Language**: TypeScript 5
 - **UI 组件**: shadcn/ui (基于 Radix UI)
 - **Styling**: Tailwind CSS 4
+- **可视化**: ECharts (echarts-for-react)
+- **AI模型**: coze-coding-dev-sdk (LLMClient)
+- **数据库**: Supabase (PostgreSQL)
+
+## 项目概述
+
+"裁决者·创业真相"是一个AI驱动的创业项目十维度评估SaaS平台。用户提交创业项目信息后，系统通过大模型对项目进行十维度铁血评估，生成裁决报告。
+
+十维度评估体系：
+1. 市场规模与时机 (15%)
+2. 创始团队 (15%)
+3. 产品与技术壁垒 (12%)
+4. 商业模式 (12%)
+5. 竞争格局 (10%)
+6. 财务健康度 (10%)
+7. 用户与增长 (8%)
+8. 法律与合规风险 (8%)
+9. 致命风险变量 (5%)
+10. 心理韧性指数 (5%)
+
+裁决等级：S级(天选之子 85-100) / A级(值得下注 70-84) / B级(谨慎乐观 55-69) / C级(前路凶险 40-54) / D级(死刑宣判 0-39)
 
 ## 目录结构
 
 ```
 ├── public/                 # 静态资源
 ├── scripts/                # 构建与启动脚本
-│   ├── build.sh            # 构建脚本
-│   ├── dev.sh              # 开发环境启动脚本
-│   ├── prepare.sh          # 预处理脚本
-│   └── start.sh            # 生产环境启动脚本
 ├── src/
-│   ├── app/                # 页面路由与布局
+│   ├── app/
+│   │   ├── layout.tsx      # 全局布局（暗黑裁决者主题）
+│   │   ├── page.tsx        # 首页 Landing Page
+│   │   ├── globals.css     # 主题样式（暗黑金色风格）
+│   │   ├── projects/
+│   │   │   ├── page.tsx            # 项目列表页
+│   │   │   ├── new/page.tsx        # 创建项目页
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx        # 项目详情+发起评估
+│   │   │       └── report/page.tsx # 评估报告（雷达图+判决）
+│   │   └── api/
+│   │       ├── models/route.ts                     # 可用模型列表
+│   │       ├── projects/route.ts                   # 项目CRUD
+│   │       ├── projects/[id]/route.ts              # 单项目操作
+│   │       ├── projects/[id]/evaluations/route.ts  # 项目评估列表
+│   │       ├── evaluate/route.ts                   # 评估API（非流式）
+│   │       ├── evaluate/stream/route.ts            # 评估API（SSE流式）
+│   │       └── evaluations/[id]/route.ts           # 单评估查询
 │   ├── components/ui/      # Shadcn UI 组件库
 │   ├── hooks/              # 自定义 Hooks
-│   ├── lib/                # 工具库
+│   ├── lib/
 │   │   └── utils.ts        # 通用工具函数 (cn)
+│   ├── storage/database/
+│   │   ├── supabase-client.ts  # Supabase客户端
+│   │   └── shared/
+│   │       └── schema.ts       # Drizzle表结构定义
 │   └── server.ts           # 自定义服务端入口
 ├── next.config.ts          # Next.js 配置
 ├── package.json            # 项目依赖管理
 └── tsconfig.json           # TypeScript 配置
 ```
 
-- 项目文件（如 app 目录、pages 目录、components 等）默认初始化到 `src/` 目录下。
+## 数据库表
+
+- **projects**: 项目表（id, name, description, industry, stage, team_info, business_model, competitive_advantage, financial_info, target_market, current_status, created_at, updated_at）
+- **evaluations**: 评估表（id, project_id, model_used, dimension_scores(JSONB), overall_score, verdict_level, verdict_text, detailed_report, created_at）
+
+## 可用AI模型
+
+| 模型ID | 名称 | 推荐场景 |
+|--------|------|---------|
+| glm-5-0-260211 | GLM-5 旗舰版 | 推荐，复杂推理 |
+| glm-4-7-251222 | GLM-4.7 | 编程/Agent任务 |
+| deepseek-r1-250528 | DeepSeek R1 | 推荐，深度推理 |
+| deepseek-v3-2-251201 | DeepSeek V3.2 | 日常分析 |
+| doubao-seed-2-0-pro-260215 | 豆包 Seed 2.0 Pro | 推荐，全能型 |
+| doubao-seed-2-0-lite-260215 | 豆包 Seed 2.0 Lite | 快速评估 |
+| kimi-k2-5-260127 | Kimi K2.5 | 多模态/Agent |
+| qwen-3-5-plus-260215 | Qwen3.5 Plus | 高效推理 |
+| minimax-m2-5-260212 | MiniMax M2.5 | Agent场景 |
 
 ## 包管理规范
 
 **仅允许使用 pnpm** 作为包管理器，**严禁使用 npm 或 yarn**。
-**常用命令**：
-- 安装依赖：`pnpm add <package>`
-- 安装开发依赖：`pnpm add -D <package>`
-- 安装所有依赖：`pnpm install`
-- 移除依赖：`pnpm remove <package>`
 
 ## 开发规范
 
 ### 编码规范
 
-- 默认按 TypeScript `strict` 心智写代码；优先复用当前作用域已声明的变量、函数、类型和导入，禁止引用未声明标识符或拼错变量名。
-- 禁止隐式 `any` 和 `as any`；函数参数、返回值、解构项、事件对象、`catch` 错误在使用前应有明确类型或先完成类型收窄，并清理未使用的变量和导入。
+- 默认按 TypeScript `strict` 心智写代码
+- 禁止隐式 `any` 和 `as any`
+- 所有 Supabase 操作必须检查 `{ data, error }` 并 throw
+- 字段名使用 snake_case
+- API 路由参数通过 `params: Promise<{ id: string }>` 获取（Next.js 16）
 
-### next.config 配置规范
+### UI 风格
 
-- 配置的路径不要写死绝对路径，必须使用 path.resolve(__dirname, ...)、import.meta.dirname 或 process.cwd() 动态拼接。
+- 暗黑金色主题，`className="dark"` 在 html 元素上
+- 主色：金色 (oklch 0.75 0.15 50)，警告色：暗红
+- 使用 `.text-gradient-gold` 和 `.glow-gold` 做视觉强调
 
-### Hydration 问题防范
+### LLM 集成
 
-1. 严禁在 JSX 渲染逻辑中直接使用 typeof window、Date.now()、Math.random() 等动态数据。**必须使用 'use client' 并配合 useEffect + useState 确保动态内容仅在客户端挂载后渲染**；同时严禁非法 HTML 嵌套（如 <p> 嵌套 <div>）。
-2. **禁止使用 head 标签**，优先使用 metadata，详见文档：https://nextjs.org/docs/app/api-reference/functions/generate-metadata
-   1. 三方 CSS、字体等资源可在 `globals.css` 中顶部通过 `@import` 引入或使用 next/font
-   2. preload, preconnect, dns-prefetch 通过 ReactDOM 的 preload、preconnect、dns-prefetch 方法引入
-   3. json-ld 可阅读 https://nextjs.org/docs/app/guides/json-ld
-
-## UI 设计与组件规范 (UI & Styling Standards)
-
-- 模板默认预装核心组件库 `shadcn/ui`，位于`src/components/ui/`目录下
-- Next.js 项目**必须默认**采用 shadcn/ui 组件、风格和规范，**除非用户指定用其他的组件和规范。**
+- 使用 `coze-coding-dev-sdk` 的 `LLMClient`
+- 必须使用 `HeaderUtils.extractForwardHeaders(request.headers)` 传递请求头
+- 默认使用流式输出（stream），通过 SSE 返回给前端
